@@ -44,6 +44,14 @@ class ProductionTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Повтор видео'):
             quality.check_reuse(self.project)
 
+    @patch('pipeline.quality.subprocess.check_output')
+    def test_concat_timestamp_collapse(self, probe):
+        probe.return_value = '6.066667\n6.100000\n6.133333\n'
+        quality.check_timestamps('test.mp4')
+        probe.return_value = '6.066667\n6.100000\n6.100011\n'
+        with self.assertRaisesRegex(ValueError, '30 fps'):
+            quality.check_timestamps('broken.mp4')
+
     def test_resume_keeps_script(self):
         path = self.project / 'scenario.md'
         original = digest(path)

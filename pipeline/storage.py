@@ -1,6 +1,4 @@
 """Content-addressed media checkpoints. Only the manifest belongs in Git."""
-import os
-from pathlib import Path
 
 from .common import ROOT, chapters, digest, output, read, require, save, sources
 

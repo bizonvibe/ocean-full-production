@@ -4,7 +4,7 @@ import subprocess
 from collections import Counter, defaultdict
 from fractions import Fraction
 
-from .common import chapters, duration, read, require, selected_track
+from .common import chapters, digest, duration, read, require, selected_track
 
 
 def streams(path):
@@ -12,7 +12,24 @@ def streams(path):
     return {s['codec_type']: s for s in json.loads(data)['streams']}
 
 
+def check_timestamps(path):
+    # A concat with incompatible time bases can still report exactly 30 fps on average.
+    timestamps = subprocess.check_output([
+        'ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'packet=dts_time',
+        '-of', 'csv=p=0', path
+    ], text=True)
+    previous = None
+    for line in timestamps.splitlines():
+        now = float(line.split(',')[0])
+        if previous is not None:
+            require(abs(now - previous - 1 / 30) < 0.001,
+                    f'Нарушение шага 30 fps около {now:.3f} с. Проверь шкалу времени при склейке')
+        previous = now
+    require(previous is not None, 'Нет видеопакетов')
+
+
 def check_movie(path):
+    check_timestamps(path)
     info = streams(path)
     video = info['video']
     require((video['codec_name'], video['width'], video['height'], Fraction(video['avg_frame_rate']))
@@ -32,8 +49,14 @@ def check_movie(path):
 
 def check_reuse(project):
     uses = defaultdict(list)
+    music = {}
     for ch in chapters(project):
-        for shot in read(ch / 'storyboard.json')['shots']:
+        board = read(ch / 'storyboard.json')
+        number = int(ch.name[2:])
+        for track in set(board['tracks']):
+            require(number - music.get(track, -5) >= 5, f'Слишком ранний повтор музыки {track}')
+            music[track] = number
+        for shot in board['shots']:
             if shot.get('kind') in ('video', 'image') and shot.get('source'):
                 history = uses[shot['source']]
                 n = int(ch.name[2:])
@@ -50,6 +73,7 @@ def check_edit(ch):
     if ch.name == 'ch01':
         require(shots[0]['kind'] == 'video', 'Фильм должен начинаться живым видео')
     voice = ch / 'voice'
+    require(read(voice / 'source.json')['text'] == digest(voice / 'voice.txt'), 'Текст озвучки изменился')
     length = duration(voice / 'voice.wav')
     words = read(voice / 'voice.captions.json')
     require(words and words[-1]['endMs'] <= 1000 * length + 200, 'Проверь тайминги диктора')
@@ -70,6 +94,9 @@ def check_edit(ch):
         if kind == 'animation':
             require(re.fullmatch(r'Scene\d+', shot['scene']) and len(shot['anchors']) >= 2,
                     'Укажи SceneNN и якоря')
+            anchors = shot['anchors']
+            require(all(a[0] < b[0] and a[1] < b[1] for a, b in zip(anchors, anchors[1:])),
+                    'Якоря должны идти по возрастанию')
             require((ch / 'anim/code/scenes.tsx').is_file(), 'Отсутствует код анимации')
             continue
         name = shot['file']
@@ -82,11 +109,13 @@ def check_edit(ch):
         if kind == 'video':
             video = streams(path)['video']
             require(video['height'] >= 720 and video['width'] > video['height'], f'Размер {name}')
-            require(duration(path) >= seconds + shot.get('offset', 0) - 0.04, f'Слишком короткий {name}')
+            transition = shots[i + 1].get('xIn', 10) / 30 if i + 1 < len(shots) else 0
+            require(duration(path) >= seconds + transition + shot.get('offset', 0) - 0.04,
+                    f'Слишком короткий {name}')
         if name.startswith('ии-'):
             require(shot['credit'] == 'AI Generation', 'Добавь подпись AI Generation')
     for kind, target in [('video', .6), ('image', .2), ('animation', .2)]:
         share = totals[kind] / end
-        require(abs(share - target) <= .10, f'{kind}: доля {share:.0%}, цель {target:.0%}')
+        require(abs(share - target) <= .07, f'{kind}: доля {share:.0%}, цель {target:.0%}')
     check_reuse(ch.parent)
     return board

@@ -9,6 +9,7 @@ video/src/chapters/<проект>/chNN/chNN.config.tsx, включая конс�
     python3 video/scripts/stock_usage.py ancient-ocean-2 [--max 3]
 """
 import argparse
+import json
 import re
 import sys
 from collections import Counter
@@ -20,6 +21,9 @@ CONST = re.compile(r"^const\s+(\w+)\s*=\s*'([^'\n]+\.(?:mp4|mov|webm|jpe?g|png|w
 
 
 def usage(cfg: Path) -> Counter:
+    if cfg.name == 'storyboard.json':
+        shots = json.loads(cfg.read_text())['shots']
+        return Counter(shot['file'] for shot in shots if 'file' in shot)
     text = cfg.read_text(encoding='utf-8')
     plans = text[text.find('plans:'):text.find('extraSfx')] if 'plans:' in text else text
     plans = '\n'.join(l for l in plans.splitlines() if not l.strip().startswith('//'))
@@ -38,11 +42,16 @@ def main() -> int:
     a = ap.parse_args()
     total: Counter = Counter()
     where: dict[str, list[str]] = {}
-    for cfg in sorted((ROOT / a.project).glob('ch*/ch*.config.tsx')):
+    configs = sorted((ROOT.parents[2] / 'projects' / a.project).glob('ch*/storyboard.json'))
+    if not configs:
+        configs = sorted((ROOT / a.project).glob('ch*/ch*.config.tsx'))
+    if not configs:
+        sys.exit('Нет глав проекта')
+    for cfg in configs:
         for f, n in usage(cfg).items():
             total[f] += n
             where.setdefault(f, []).append(f'{cfg.parent.name}×{n}')
-    chapters = {cfg.parent.name: usage(cfg) for cfg in sorted((ROOT / a.project).glob('ch*/ch*.config.tsx'))}
+    chapters = {cfg.parent.name: usage(cfg) for cfg in configs}
     names = sorted(chapters)
     adjacent = 0
     for x, y in zip(names, names[1:]):

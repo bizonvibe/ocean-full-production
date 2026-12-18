@@ -16,6 +16,8 @@
 """
 import argparse
 import datetime as dt
+import hashlib
+import json
 import os
 import re
 import sys
@@ -87,26 +89,42 @@ def main():
     ap.add_argument('--name', help='имя файла в R2 (по умолчанию — имя локального файла)')
     ap.add_argument('--extra', type=Path, action='append', default=[], help='доп. файлы в ту же папку (описание YouTube)')
     ap.add_argument('--dry-run', action='store_true', help='только показать папку, ничего не загружать')
+    ap.add_argument('--receipt', type=Path, help='сохранить дату и контрольные суммы для повторной выдачи')
     a = ap.parse_args()
     for f in [a.film, *a.extra]:
         if not f.is_file():
             sys.exit(f'Нет файла: {f}')
 
     s3, bucket = client()
-    folder, last = next_folder(s3, bucket)
-    print(f'Последняя папка с датой: {last or "нет"} → новая папка: {folder}/')
     files = [(a.film, a.name or a.film.name)] + [(f, f.name) for f in a.extra]
+    hashes = {}
     for src, name in files:
-        if exists(s3, bucket, f'{folder}/{name}'):
-            sys.exit(f'В {folder}/ уже есть {name} — не перезаписываю.')
+        with src.open('rb') as stream:
+            hashes[name] = hashlib.file_digest(stream, 'sha256').hexdigest()
+    receipt = json.loads(a.receipt.read_text()) if a.receipt and a.receipt.exists() else {}
+    resume = receipt.get('hashes') == hashes
+    if resume:
+        folder = receipt['folder']
+    else:
+        folder, _ = next_folder(s3, bucket)
+    print(f'Папка R2: {folder}/')
     if a.dry_run:
         return
-
+    if a.receipt and not resume:
+        temp = a.receipt.with_suffix('.tmp')
+        temp.write_text(json.dumps({'folder': folder, 'hashes': hashes}, indent=2))
+        temp.replace(a.receipt)
     cfg = TransferConfig(multipart_chunksize=64 * 1024 * 1024)
     for src, name in files:
         key = f'{folder}/{name}'
         ctype = 'video/mp4' if name.lower().endswith('.mp4') else 'text/plain; charset=utf-8'
-        s3.upload_file(str(src), bucket, key, ExtraArgs={'ContentType': ctype}, Config=cfg)
+        if exists(s3, bucket, key):
+            metadata = s3.head_object(Bucket=bucket, Key=key).get('Metadata', {})
+            if not resume or metadata.get('sha256') != hashes[name]:
+                sys.exit(f'Конфликт в R2: {key}')
+        else:
+            s3.upload_file(str(src), bucket, key, ExtraArgs={'ContentType': ctype,
+                           'Metadata': {'sha256': hashes[name]}}, Config=cfg)
         size = s3.head_object(Bucket=bucket, Key=key)['ContentLength']
         if size != src.stat().st_size:
             sys.exit(f'{key}: размер в R2 {size} ≠ локальный {src.stat().st_size}')

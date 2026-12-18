@@ -1,4 +1,6 @@
-# Remotion-проект
+# Движок Remotion KoKo Crabs
+
+Основной запуск через [ocean.py](../docs/01-pipeline.md). Команды ниже выполняются из video/. Для просмотра активной главы после prepare используй `npx remotion studio src/active.ts`.
 
 | Команда | Что делает |
 |---|---|

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Предпросмотр готового кода сцен главы (ocean-animations → code/scenes.tsx) без монтажа.
+ * Предпросмотр готового кода сцен главы (anim/code/scenes.tsx) без монтажа.
  *
  *   node scripts/tz_preview.mjs <проект> NN [кадров-на-сцену=4] [--video]
  *

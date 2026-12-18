@@ -12,7 +12,7 @@ from pathlib import Path
 
 from pipeline import montage, quality, storage
 from pipeline.common import (ROOT, SCRIPTS, VIDEO, chapters, digest, fingerprint, output,
-                             read, require, run, save, selected_track)
+                             read, require, run, save)
 
 
 def initialize(project, script, mode):
@@ -119,7 +119,8 @@ def render(ch, state):
     before = fingerprint(ch)
     video = output(ch.parent, ch.name)
     temp = video.with_stem(video.stem + '-pending')
-    run(SCRIPTS / 'render.sh', 'Film-' + ch.name, temp.stem)
+    subprocess.run([SCRIPTS / 'render.sh', 'Film-' + ch.name, temp.stem], check=True,
+                   env={**os.environ, 'SKIP_QC': '1'})
     qc = temp.with_suffix('.qc.json')
     run(sys.executable, SCRIPTS / 'qc_shots.py', temp)
     metrics = quality.check_movie(temp)
@@ -192,10 +193,10 @@ def main():
         return initialize(project, a.scenario, a.mode)
     manifest = project / 'production.json'
     state = read(manifest)
-    if a.action == 'status':
-        return status(project, state)
     require(state['script'] == digest(project / 'scenario.md'), 'Изменился исходный сценарий. Сверь главы')
     require(list(state['chapters']) == [ch.name for ch in chapters(project)], 'Проверь папки глав')
+    if a.action == 'status':
+        return status(project, state)
     if hasattr(a, 'chapter'):
         ch = project / f'ch{a.chapter:02}'
         require(ch.name in state['chapters'], 'Нет главы')
@@ -225,7 +226,8 @@ def main():
         require(valid_film(project, state), 'Нет проверенного актуального фильма')
         credits = project / 'youtube.txt'
         require(credits.read_text().strip(), 'Подготовь описание YouTube')
-        run(sys.executable, SCRIPTS / 'upload_r2.py', output(project, 'film'), '--extra', credits)
+        run(sys.executable, SCRIPTS / 'upload_r2.py', output(project, 'film'), '--extra', credits,
+            '--receipt', project / 'delivery.json')
     elif a.action in ('backup', 'restore'):
         return storage.sync(project, a.action == 'restore')
     save(manifest, state)
@@ -235,7 +237,8 @@ if __name__ == '__main__':
     try:
         (ROOT / '.cache').mkdir(exist_ok=True)
         with (ROOT / '.cache/production.lock').open('w') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+            if sys.argv[1:2] not in (['status'], ['doctor']):
+                fcntl.flock(lock, fcntl.LOCK_EX)
             main()
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(f'Ocean: {error}')

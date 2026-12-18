@@ -12,7 +12,9 @@ def collect(ch):
     base = f'projects/{ch.parent.name}/{ch.name}'
     public = VIDEO / 'public' / base
     code = VIDEO / 'src/chapters' / ch.parent.name / ch.name
-    code.mkdir(parents=True, exist_ok=True)
+    if code.exists():
+        shutil.rmtree(code)
+    code.mkdir(parents=True)
     public.mkdir(parents=True, exist_ok=True)
     for name in ('anim', 'stock'):
         dst = public / name
@@ -87,7 +89,7 @@ def register(items):
 
 def sounds():
     folder = VIDEO / 'public/sfx'
-    if not (folder / 'click.wav').exists():
+    if not (folder / 'orca-calls-b.wav').exists():
         run(SCRIPTS / 'sfx.sh')
     for script, name in [('intro_jingle', 'intro-jingle'), ('outro_sound', 'outro-subscribe')]:
         if not (folder / f'{name}.wav').exists():

@@ -1,16 +1,13 @@
-import {Composition} from 'remotion';
+import {Composition, Still} from 'remotion';
 import {ChapterVideo} from './chapter/ChapterVideo';
 import {ChannelIntro} from './intro/ChannelIntro';
 import {OutroSubscribe} from './intro/OutroSubscribe';
 import {MidSubscribe} from './intro/MidSubscribe';
 import {PUSH_FRAMES, SubscribePush} from './intro/SubscribePush';
 import {ChannelBanner} from './intro/ChannelBanner';
-import {Still} from 'remotion';
-import {ChapterCard} from './intro/ChapterCard';
+import {ChapterCard, type CardProps} from './intro/ChapterCard';
 import {chapterDuration, checkChapter} from './chapter/timing';
 import type {ChapterConfig} from './chapter/types';
-import type {CardProps} from './intro/ChapterCard';
-
 
 const VIDEO = {fps: 30, width: 1920, height: 1080} as const;
 export const makeRoot = (chapters: ChapterConfig[], cards: CardProps[]): React.FC => () => (
