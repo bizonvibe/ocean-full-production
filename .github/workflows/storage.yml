@@ -17,7 +17,7 @@ on:
         description: JSON array of SHA-256 hashes
 
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: ocean-storage-${{ inputs.operation == 'deliver' && 'delivery' || inputs.request }}
   cancel-in-progress: false
@@ -48,9 +48,9 @@ jobs:
           OPERATION: ${{ inputs.operation }}
           OBJECTS: ${{ inputs.objects }}
         run: python -m pipeline.storage_actions
-      - uses: actions/upload-artifact@v4
-        with:
-          name: transfer
-          path: .cache/transfer.json
-          retention-days: 1
-          if-no-files-found: error
+      - name: Stage private transfer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "ocean-transfer-$GITHUB_RUN_ID" .cache/transfer.json --draft \
+            --title "Private transfer $GITHUB_RUN_ID" --notes "Temporary media transfer. Do not publish."
