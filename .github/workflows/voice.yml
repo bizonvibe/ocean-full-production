@@ -41,7 +41,7 @@ jobs:
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Voice
         env:
-          LUMEAN_API_KEY: ${{ secrets.LUMEAN_API_KEY || secrets.LUMIAN_API }}
+          LUMEAN_API_KEY: ${{ secrets.LUMEAN_API_FULL_PRODUCTION || secrets.LUMEAN_API_KEY || secrets.LUMIAN_API }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
         run: |
