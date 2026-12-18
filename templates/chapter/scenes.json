@@ -1,0 +1,67 @@
+{
+  "chapter": 1,
+  "title": "Эпизод 1 — Название главы",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "durationSec": 14.0,
+  "scenes": [
+    {
+      "id": "scene-01_example",
+      "title": "Название сцены",
+      "startSec": 0.0,
+      "endSec": 14.0,
+      "narration": "Дословная фраза диктора.",
+      "narrationSec": [
+        8.0,
+        13.0
+      ],
+      "goal": "Что зритель должен понять.",
+      "photoPrompt": false,
+      "layers": [
+        {
+          "file": "layers/00_background.svg",
+          "z": 0,
+          "elements": [
+            "bg"
+          ],
+          "description": "фон"
+        },
+        {
+          "file": "layers/20_object.svg",
+          "z": 20,
+          "elements": [
+            "object"
+          ],
+          "description": "объект"
+        }
+      ],
+      "animations": [
+        {
+          "startSec": 0.0,
+          "endSec": 0.0,
+          "anchor": false,
+          "targets": [
+            "bg"
+          ],
+          "action": "`fade`",
+          "params": "стандарт"
+        },
+        {
+          "startSec": 2.5,
+          "endSec": 2.5,
+          "anchor": true,
+          "targets": [
+            "object"
+          ],
+          "action": "`pop` (960, 540) на слове «…»",
+          "params": "стандарт"
+        }
+      ],
+      "camera": "`push` (960, 540)",
+      "transitionOut": "cross-fade 0.5 с",
+      "sfx": "щелчок на 2.5 с",
+      "ambient": "частицы дрейфуют вверх, `float` объекта"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+node_modules/
+out/
+.DS_Store
+# Материалы проектов (озвучка, стоки, анимации, музыка) — копируются из папки фильма, в git не идут
+public/projects/
+public/sfx/
+src/tzpreview/target.ts

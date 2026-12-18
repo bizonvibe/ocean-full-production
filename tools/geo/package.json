@@ -1,0 +1,10 @@
+{
+  "name": "ocean-animations-geo",
+  "private": true,
+  "description": "Ортографическая проекция Земли для tools/photolib.py (globe.js)",
+  "dependencies": {
+    "d3-geo": "3.1.1",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}
