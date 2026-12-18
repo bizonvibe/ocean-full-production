@@ -1,0 +1,25 @@
+name: Production readiness
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check configured services
+        env:
+          VOICE: ${{ (secrets.LUMEAN_API_KEY != '' || secrets.LUMIAN_API != '') && 'configured' || 'missing' }}
+          R2: ${{ ((secrets.R2_ACCOUNT_ID != '' || secrets.R2_ENDPOINT != '') && secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_BUCKET != '') && 'configured' || 'missing' }}
+        run: |
+          echo "Lumean $VOICE"
+          echo "R2 $R2"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix video
+      - run: npm run typecheck --prefix video
+      - run: python3 ocean.py doctor
+      - run: python3 -m unittest discover -s tests
