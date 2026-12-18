@@ -87,12 +87,21 @@ def ready(ch, state):
             and (not needs_approval(state['mode'], ch) or record.get('approved')))
 
 
-def check_gate(ch, state):
+def check_gate(ch, state, archived=False):
     for earlier in chapters(ch.parent):
         if earlier == ch:
             break
         if needs_approval(state['mode'], earlier):
-            require(ready(earlier, state), f'Нужно одобрение {earlier.name}')
+            if archived:
+                record = state['chapters'][earlier.name]
+                files = read(ch.parent / 'media.json')
+                movie = output(ch.parent, earlier.name).relative_to(ROOT).as_posix()
+                approved = (record.get('review') and record.get('approved')
+                            and files.get(movie) == record['video']
+                            and fingerprint(earlier, files) == record['inputs'])
+            else:
+                approved = ready(earlier, state)
+            require(approved, f'Нужно одобрение {earlier.name}')
 
 
 def status(project, state):
@@ -200,7 +209,8 @@ def main():
     if hasattr(a, 'chapter'):
         ch = project / f'ch{a.chapter:02}'
         require(ch.name in state['chapters'], 'Нет главы')
-        check_gate(ch, state)
+        on_runner = os.getenv('GITHUB_ACTIONS') == 'true' and a.action in ('voice', 'align')
+        check_gate(ch, state, archived=on_runner)
     if a.action == 'voice':
         return voice(ch, a.provider)
     if a.action == 'align':
@@ -226,6 +236,8 @@ def main():
         require(valid_film(project, state), 'Нет проверенного актуального фильма')
         credits = project / 'youtube.txt'
         require(credits.read_text().strip(), 'Подготовь описание YouTube')
+        if not storage.local_access():
+            return storage.remote_storage.deliver(project, credits)
         run(sys.executable, SCRIPTS / 'upload_r2.py', output(project, 'film'), '--extra', credits,
             '--receipt', project / 'delivery.json')
     elif a.action in ('backup', 'restore'):

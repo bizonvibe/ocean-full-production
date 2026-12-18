@@ -14,13 +14,14 @@ on:
         default: lumean
 
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: voice-${{ inputs.project }}-${{ inputs.chapter }}
   cancel-in-progress: false
 
 jobs:
   voice:
+    if: github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -46,16 +47,22 @@ jobs:
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
         run: |
           python3 ocean.py voice "$PROJECT" "$CHAPTER" --provider "$PROVIDER"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: audio-${{ inputs.project }}-${{ inputs.chapter }}
-          path: projects/${{ inputs.project }}/ch${{ inputs.chapter }}/voice/
+      - name: Save recoverable narration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "ocean-voice-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            "projects/$PROJECT/ch$CHAPTER/voice/"* --draft --title "Voice $PROJECT $CHAPTER" \
+            --notes "Private production audio. Do not publish."
       - name: Word alignment
         run: |
           pip install --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install --no-cache-dir -r video/requirements-captions.txt
           python3 ocean.py align "$PROJECT" "$CHAPTER"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: voice-${{ inputs.project }}-${{ inputs.chapter }}
-          path: projects/${{ inputs.project }}/ch${{ inputs.chapter }}/voice/
+      - name: Save alignment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "ocean-voice-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            "projects/$PROJECT/ch$CHAPTER/voice/voice.captions.json" \
+            "projects/$PROJECT/ch$CHAPTER/voice/voice.silences.json"

@@ -16,11 +16,12 @@ init понимает заголовки «Глава 1» или «Chapter 1» �
 Подготовь ch01/voice/voice.txt и ch01/storyboard.json по [инструкции режиссёра](../agents/director/guide.md). Стоки ищут по плану параллельно со звуком, аниматор готовит независимые сцены. Уточни привязки после получения таймингов.
 
 ```bash
+# Только для локальной среды с ключом и WhisperX
 python3 ocean.py voice whales 01
 python3 ocean.py align whales 01
 ```
 
-Для локального align нужны WhisperX и PyTorch в отдельной среде Python 3.12 с video/requirements-captions.txt. Альтернатива — [Actions](05-api-keys.md). Метаданные source.json связывают текст с голосом. Длину дикторской дорожки проверь через ffprobe.
+Для локального align нужны WhisperX и PyTorch в отдельной среде Python 3.12 с video/requirements-captions.txt. По умолчанию запускай [Actions](05-api-keys.md) из ветки фильма. Метаданные source.json связывают текст с голосом. Длину дикторской дорожки проверь через ffprobe.
 
 ## 3. Раскадровка
 

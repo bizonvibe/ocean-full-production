@@ -55,8 +55,16 @@ def sources(ch):
                   and '__pycache__' not in p.parts)
 
 
-def fingerprint(ch):
-    files = [(str(p.relative_to(ch)), digest(p)) for p in sources(ch)]
+def fingerprint(ch, archived=None):
+    # A clean voice runner has only tracked files and the SHA-256 manifest for large assets.
+    files_by_name = {}
+    for name, sha in (archived or {}).items():
+        path = ROOT / name
+        if path.is_relative_to(ch):
+            files_by_name[str(path.relative_to(ch))] = sha
+    for path in sources(ch):
+        files_by_name[str(path.relative_to(ch))] = digest(path)
+    files = sorted(files_by_name.items(), key=lambda pair: Path(pair[0]))
     return hashlib.sha256(json.dumps(files).encode()).hexdigest()
 
 

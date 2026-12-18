@@ -4,31 +4,31 @@
 
 | Имя | Назначение |
 | --- | --- |
-| LUMEAN_API_KEY | Lumean, голос Иван Назаров. Права templates.read, orders.read, orders.write, orders.download |
+| LUMEAN_API_FULL_PRODUCTION (в Actions) или LUMEAN_API_KEY | Lumean, голос Иван Назаров. Права templates.read, orders.read, orders.write, orders.download |
 | GEMINI_API_KEY и GEMINI_API_KEY_2 | Резерв Gemini TTS с согласия пользователя |
 | R2_ACCOUNT_ID или R2_ENDPOINT | Идентификатор Cloudflare или полный адрес S3 API |
 | R2_ACCESS_KEY_ID и R2_SECRET_ACCESS_KEY | Чтение и запись объектов R2 |
 | R2_BUCKET | Бакет фильма, требуется также просмотр списка объектов |
 
-`python3 ocean.py doctor` показывает наличие переменных в текущей среде. Ручной workflow Production readiness проверяет наличие настроек в GitHub, TypeScript и тесты без платных заказов. Наличие ключа ещё требует проверки реальным запросом.
-
-## Основной путь
-
-Запусти voice и align по инструкции [производства](01-pipeline.md). Режим по умолчанию использует Lumean. Существующий WAV со штампом текста и провайдера используется повторно. При изменении реплик сохрани старые результаты в архив за пределами chNN, оставь в voice только новый voice.txt и запусти заново.
+Основной путь использует секреты приватного репозитория. В облачной среде нужен авторизованный gh. `python3 ocean.py doctor` проверяет только локальные переменные. Для проверки подключения запусти `gh workflow run check.yml --ref main`. Проверка запрашивает права и шаблон Lumean без создания заказа, записывает, читает и удаляет уникальный тестовый объект R2.
 
 ## Озвучка через Actions
 
-Если голос настроен на GitHub, а в рабочей среде отсутствует ключ или WhisperX, сохрани текст в ветке фильма и запусти в ней [voice.yml](../.github/workflows/voice.yml). Укажи свой slug и двухзначный номер главы.
+Сохрани сценарий, production.json, brief.md, storyboard.json и voice/voice.txt в ветке фильма, отправь её на GitHub. Для следующих глав в REVIEW и MANUAL в ветке должны быть актуальные одобрения и media.json из backup. Перед платным запуском проверь готовые записи в R2, черновики ocean-voice и активные задания. Используй [voice.yml](../.github/workflows/voice.yml) в ветке фильма. Подставь slug и двухзначный номер главы.
 
 ```bash
 gh workflow run voice.yml --ref film/whales -f project=whales -f chapter=01 -f provider=lumean
 gh run list --workflow voice.yml --branch film/whales
 gh run watch RUN_ID --exit-status
-gh run download RUN_ID -n voice-whales-01 -D .cache/voice-whales-01
+gh release download ocean-voice-RUN_ID-1 -D .cache/voice-RUN_ID
 ```
 
-Сверь загруженный voice.txt с локальным через cmp. Скопируй WAV и JSON из артефакта в projects/whales/ch01/voice/. Если выравнивание прервалось, забери audio-whales-01 и продолжи с align локально. Не повторяй платную озвучку при наличии готового файла.
+RUN_ID — номер запуска, последнее число в имени черновика — номер попытки. Сверь скачанный voice.txt с исходником через cmp и хеш текста в source.json. Перенеси WAV и JSON в projects/whales/ch01/voice/. При сбое выравнивания скачай уже готовую запись и запусти align локально. После успешного backup и сохранения media.json в ветке удали скачанный черновик командой `gh release delete ocean-voice-RUN_ID-1 --yes`. Черновики служат для приватного обмена, публиковать их нельзя.
+
+При наличии LUMEAN_API_KEY и WhisperX локально можно выполнить voice и align по [инструкции](01-pipeline.md). При правке текста сохрани предыдущую версию вне папки главы и оставь в voice только новый voice.txt.
 
 ## Хранилище
 
-backup, restore и deliver работают в среде агента с переменными R2. Архивы по контрольным суммам лежат под ocean-full-production/<slug>/. В Git хранится media.json. Финал и youtube.txt попадают в датированную папку корня бакета через video/scripts/upload_r2.py. Скрипт выбирает последнюю дату плюс два дня, для пустого бакета берёт сегодня. Для повторной выдачи той же версии сохрани delivery.json в ветке проекта. Срок подписанной ссылки семь дней. Ссылку передавай только пользователю.
+Команды backup, restore и deliver выбирают локальный клиент при полном комплекте переменных R2. В остальных случаях они запускают [storage.yml](../.github/workflows/storage.yml) в main. GitHub выдаёт временные ссылки для конкретных файлов через приватный черновик ocean-transfer. Агент забирает его автоматически и удаляет после чтения. При разрыве связи проверь список черновиков и удали оставшийся черновик своего запуска. Рабочие ссылки действуют час. Повтор команды создаёт новые ссылки.
+
+Архивы по SHA-256 лежат в `ocean-full-production/<slug>/`. Храни media.json и delivery.json в ветке фильма. При восстановлении проверяются контрольные суммы. При выдаче финальный MP4 и youtube.txt копируются в датированную папку корня бакета. Выбирается последняя дата плюс два дня, для пустого бакета используется текущая дата. Повторная выдача одной версии использует сохранённую папку. Срок ссылки на фильм семь дней. Передавай её только пользователю.

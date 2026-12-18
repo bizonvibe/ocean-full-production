@@ -35,7 +35,7 @@ npm run typecheck --prefix video
 python3 -m unittest discover -s tests
 ```
 
-Для рендера нужен Chromium. Если загрузка браузера Remotion заблокирована, среда с установленным Chromium может задать `REMOTION_BROWSER=/usr/bin/chromium`. Для озвучки задай LUMEAN_API_KEY в среде или GitHub Actions. Для сохранения медиа между машинами и выдачи ссылки нужны ключи R2 в рабочей среде.
+Для рендера нужен Chromium. Если загрузка браузера Remotion заблокирована, среда с установленным Chromium может задать `REMOTION_BROWSER=/usr/bin/chromium`. В этом репозитории голос и хранилище подключены через GitHub Secrets. Агенту нужен авторизованный GitHub CLI с доступом к Actions и черновикам релизов. Команда doctor показывает только локальные переменные. Подключения GitHub проверяет Production readiness.
 
 ## Хранение
 
