@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080"><defs>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#feffff"/><stop offset=".26" stop-color="#c2dfe8"/><stop offset=".64" stop-color="#31566c"/><stop offset="1" stop-color="#0a192b"/></linearGradient>
+<linearGradient id="yellow" x2="0" y2="1"><stop stop-color="#ffefa8"/><stop offset=".36" stop-color="#e6a22f"/><stop offset="1" stop-color="#53351d"/></linearGradient>
+<radialGradient id="port" cx=".7" cy=".3" r=".82"><stop stop-color="#b4f7ff"/><stop offset=".17" stop-color="#41749b"/><stop offset=".56" stop-color="#102842"/><stop offset=".9" stop-color="#031026"/><stop offset="1" stop-color="#1c7695"/></radialGradient>
+<linearGradient id="beam" x2="1" y2=".15"><stop stop-color="#efffff" stop-opacity=".95"/><stop offset=".12" stop-color="#b8edff" stop-opacity=".42"/><stop offset="1" stop-color="#77d5ed" stop-opacity="0"/></linearGradient>
+<radialGradient id="pool"><stop stop-color="#baffed" stop-opacity=".52"/><stop offset="1" stop-color="#aedfff" stop-opacity="0"/></radialGradient>
+<filter id="mist" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs><g id="craft"><g id="lamp"><path d="M815 511L1800 601L1241 1095Z" fill="url(#beam)" filter="url(#mist)"/><ellipse cx="1410" cy="873" rx="361" ry="147" fill="url(#pool)"/></g>
+<path d="M443 463V382H571V333 M540 420V390H727V468 M480 518L462 575H728L690 537" stroke="url(#metal)" stroke-width="10" fill="none"/>
+<rect x="434" y="572" width="330" height="12" rx="6" fill="url(#metal)"/>
+<rect x="373" y="422" width="347" height="119" rx="59" fill="url(#yellow)"/>
+<circle cx="716" cy="478" r="94" fill="url(#metal)"/><circle cx="725" cy="475" r="82" fill="url(#port)"/>
+<path d="M676 433Q725 384 781 443" stroke="#b8e4ff" stroke-width="4" fill="none"/>
+<path d="M723 389Q764 454 721 558" stroke="#8ab6d4" stroke-width="2" fill="none"/>
+<rect x="407" y="491" width="205" height="42" rx="20" fill="url(#metal)"/>
+<rect x="334" y="467" width="81" height="30" rx="14" fill="url(#metal)"/>
+<rect x="336" y="433" width="26" height="95" rx="12" fill="url(#metal)"/>
+<rect x="546" y="350" width="53" height="23" rx="10" fill="url(#metal)"/>
+<rect x="553" y="325" width="36" height="24" rx="8" fill="url(#yellow)"/>
+<rect x="777" y="494" width="47" height="32" rx="12" fill="url(#metal)"/>
+<circle cx="820" cy="510" r="11" fill="white"/>
+<circle cx="820" cy="510" r="34" fill="#ddfcff" filter="url(#mist)"/>
+</g>
+</svg>

@@ -1,0 +1,389 @@
+{
+  "chapter": 1,
+  "title": "Глава 01 — Большая синяя дыра",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "durationSec": 24.0,
+  "scenes": [
+    {
+      "id": "scene-01_span",
+      "title": "Ширина воронки",
+      "startSec": 0.0,
+      "endSec": 6.0,
+      "narration": "От одного края воронки до другого больше трёхсот метров.",
+      "narrationSec": [
+        0.0,
+        6.0
+      ],
+      "goal": "Показать диаметр с тремя стометровыми отрезками.",
+      "photoPrompt": false,
+      "layers": [
+        {
+          "file": "layers/00_background.svg",
+          "z": 0,
+          "elements": [
+            "field"
+          ],
+          "description": "Рельеф и толща воды"
+        },
+        {
+          "file": "layers/30_subject.svg",
+          "z": 30,
+          "elements": [
+            "ruler"
+          ],
+          "description": "Линейка от кромки до кромки, три отрезка по 100 м"
+        },
+        {
+          "file": "layers/80_dust.svg",
+          "z": 80,
+          "elements": [
+            "dust"
+          ],
+          "description": "Взвесь"
+        },
+        {
+          "file": "layers/90_labels.svg",
+          "z": 90,
+          "elements": [
+            "caption",
+            "scale"
+          ],
+          "description": "Акценты"
+        }
+      ],
+      "animations": [
+        {
+          "startSec": 0.0,
+          "endSec": 6.0,
+          "anchor": false,
+          "targets": [
+            "field"
+          ],
+          "action": "push",
+          "params": "Наезд 1 → 1,12 к (960,510)"
+        },
+        {
+          "startSec": 0.3,
+          "endSec": 2.5,
+          "anchor": false,
+          "targets": [
+            "ruler"
+          ],
+          "action": "draw",
+          "params": "Линейка от кромки до кромки, три отрезка по 100 м"
+        },
+        {
+          "startSec": 1.7,
+          "endSec": 1.7,
+          "anchor": true,
+          "targets": [
+            "caption"
+          ],
+          "action": "rise",
+          "params": "«трёхсот»"
+        },
+        {
+          "startSec": 2.75,
+          "endSec": 2.75,
+          "anchor": false,
+          "targets": [
+            "scale"
+          ],
+          "action": "fade",
+          "params": "Плавный свет"
+        }
+      ],
+      "ambient": "дрейф взвеси и камера",
+      "camera": "Наезд 1 → 1,12 к (960,510)",
+      "transitionOut": "короткий наплыв",
+      "sfx": "два тихих акцента MotionSfx"
+    },
+    {
+      "id": "scene-02_depth",
+      "title": "Глубина",
+      "startSec": 6.0,
+      "endSec": 12.0,
+      "narration": "А под вашими ластами ещё около ста двадцати метров воды.",
+      "narrationSec": [
+        6.0,
+        12.0
+      ],
+      "goal": "Сопоставить глубину с 40 этажами по 3 м. Горизонтальный масштаб соответствует вертикальному.",
+      "photoPrompt": false,
+      "layers": [
+        {
+          "file": "layers/00_background.svg",
+          "z": 0,
+          "elements": [
+            "field"
+          ],
+          "description": "Рельеф и толща воды"
+        },
+        {
+          "file": "layers/30_subject.svg",
+          "z": 30,
+          "elements": [
+            "ruler",
+            "building"
+          ],
+          "description": "Сечение и дом 600 px для 120 м, этаж 15 px"
+        },
+        {
+          "file": "layers/80_dust.svg",
+          "z": 80,
+          "elements": [
+            "dust"
+          ],
+          "description": "Взвесь"
+        },
+        {
+          "file": "layers/90_labels.svg",
+          "z": 90,
+          "elements": [
+            "caption",
+            "scale"
+          ],
+          "description": "Акценты"
+        }
+      ],
+      "animations": [
+        {
+          "startSec": 6.0,
+          "endSec": 12.0,
+          "anchor": false,
+          "targets": [
+            "field"
+          ],
+          "action": "push",
+          "params": "Отъезд 1,14 → 1 от (845,726)"
+        },
+        {
+          "startSec": 6.3,
+          "endSec": 8.5,
+          "anchor": false,
+          "targets": [
+            "ruler"
+          ],
+          "action": "draw",
+          "params": "Сечение и дом 600 px для 120 м, этаж 15 px"
+        },
+        {
+          "startSec": 8.0,
+          "endSec": 8.0,
+          "anchor": true,
+          "targets": [
+            "caption"
+          ],
+          "action": "rise",
+          "params": "«ста»"
+        },
+        {
+          "startSec": 9.1,
+          "endSec": 9.1,
+          "anchor": false,
+          "targets": [
+            "scale"
+          ],
+          "action": "fade",
+          "params": "Плавный свет"
+        }
+      ],
+      "ambient": "дрейф взвеси и камера",
+      "camera": "Отъезд 1,14 → 1 от (845,726)",
+      "transitionOut": "короткий наплыв",
+      "sfx": "два тихих акцента MotionSfx"
+    },
+    {
+      "id": "scene-03_sub",
+      "title": "В свете прожектора",
+      "startSec": 12.0,
+      "endSec": 18.0,
+      "narration": "А в две тысячи восемнадцатом году исследователи спустились на дно в подводных аппаратах.",
+      "narrationSec": [
+        12.0,
+        18.0
+      ],
+      "goal": "Показать погружение исследовательского аппарата, конус света и дно. Реконструкция.",
+      "photoPrompt": false,
+      "layers": [
+        {
+          "file": "layers/00_background.svg",
+          "z": 0,
+          "elements": [
+            "field"
+          ],
+          "description": "Рельеф и толща воды"
+        },
+        {
+          "file": "layers/30_subject.svg",
+          "z": 30,
+          "elements": [
+            "craft",
+            "lamp"
+          ],
+          "description": "Путь аппарата и свет лампы, луч вращается на 16° вокруг (820,510)"
+        },
+        {
+          "file": "layers/80_dust.svg",
+          "z": 80,
+          "elements": [
+            "dust"
+          ],
+          "description": "Взвесь"
+        },
+        {
+          "file": "layers/90_labels.svg",
+          "z": 90,
+          "elements": [
+            "beacon"
+          ],
+          "description": "Акценты"
+        }
+      ],
+      "animations": [
+        {
+          "startSec": 12.0,
+          "endSec": 18.0,
+          "anchor": false,
+          "targets": [
+            "field"
+          ],
+          "action": "push",
+          "params": "Наезд 1 → 1,14 к (1050,667)"
+        },
+        {
+          "startSec": 12.3,
+          "endSec": 14.5,
+          "anchor": false,
+          "targets": [
+            "craft"
+          ],
+          "action": "Погружение",
+          "params": "Путь аппарата и свет лампы, луч вращается на 16° вокруг (820,510)"
+        },
+        {
+          "startSec": 13.15,
+          "endSec": 13.15,
+          "anchor": true,
+          "targets": [
+            "lamp"
+          ],
+          "action": "fade",
+          "params": "«спустились»"
+        },
+        {
+          "startSec": 15.0,
+          "endSec": 15.0,
+          "anchor": false,
+          "targets": [
+            "beacon"
+          ],
+          "action": "Пульсация",
+          "params": "Плавный свет"
+        }
+      ],
+      "ambient": "дрейф взвеси и камера",
+      "camera": "Наезд 1 → 1,14 к (1050,667)",
+      "transitionOut": "короткий наплыв",
+      "sfx": "два тихих акцента MotionSfx"
+    },
+    {
+      "id": "scene-04_oxygen",
+      "title": "Придонная вода",
+      "startSec": 18.0,
+      "endSec": 24.0,
+      "narration": "Здесь, у самого дна, в воде практически нет кислорода.",
+      "narrationSec": [
+        18.0,
+        24.0
+      ],
+      "goal": "Сопоставить слои воды, показать осадки у дна. Кружки условно обозначают растворённый кислород.",
+      "photoPrompt": false,
+      "layers": [
+        {
+          "file": "layers/00_background.svg",
+          "z": 0,
+          "elements": [
+            "field"
+          ],
+          "description": "Рельеф и толща воды"
+        },
+        {
+          "file": "layers/30_subject.svg",
+          "z": 30,
+          "elements": [
+            "ruler",
+            "bubbles"
+          ],
+          "description": "Границы воды по содержанию кислорода и слои осадка"
+        },
+        {
+          "file": "layers/80_dust.svg",
+          "z": 80,
+          "elements": [
+            "dust"
+          ],
+          "description": "Взвесь"
+        },
+        {
+          "file": "layers/90_labels.svg",
+          "z": 90,
+          "elements": [
+            "surface",
+            "caption",
+            "scale"
+          ],
+          "description": "Акценты"
+        }
+      ],
+      "animations": [
+        {
+          "startSec": 18.0,
+          "endSec": 24.0,
+          "anchor": false,
+          "targets": [
+            "field"
+          ],
+          "action": "push",
+          "params": "Наезд 1 → 1,13 к (681,730)"
+        },
+        {
+          "startSec": 18.3,
+          "endSec": 20.5,
+          "anchor": false,
+          "targets": [
+            "ruler"
+          ],
+          "action": "draw",
+          "params": "Границы воды по содержанию кислорода и слои осадка"
+        },
+        {
+          "startSec": 21.0,
+          "endSec": 21.0,
+          "anchor": true,
+          "targets": [
+            "caption"
+          ],
+          "action": "rise",
+          "params": "«кислорода»"
+        },
+        {
+          "startSec": 21.9,
+          "endSec": 21.9,
+          "anchor": false,
+          "targets": [
+            "scale"
+          ],
+          "action": "fade",
+          "params": "Плавный свет"
+        }
+      ],
+      "ambient": "дрейф взвеси и камера",
+      "camera": "Наезд 1 → 1,13 к (681,730)",
+      "transitionOut": "короткий наплыв",
+      "sfx": "два тихих акцента MotionSfx"
+    }
+  ]
+}

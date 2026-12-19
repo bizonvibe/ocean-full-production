@@ -1,6 +1,238 @@
 {
   "title": "Бирюзовый парадокс",
-  "subtitle": "Бездна под ластами туристов",
-  "shots": [],
-  "tracks": []
+  "subtitle": "Большая синяя дыра Белиза",
+  "shots": [
+    {
+      "start": 0,
+      "phrase": "Представьте, что вы парите над тёплым Карибским морем.",
+      "xIn": 8,
+      "kind": "video",
+      "file": "caribbean-islands.mp4",
+      "credit": "Florian Delée / Pexels",
+      "source": "https://www.pexels.com/video/a-boat-is-sailing-in-the-ocean-near-a-small-island-27489375/"
+    },
+    {
+      "start": 4.352,
+      "phrase": "Вода вокруг вас прозрачна, как стекло,",
+      "xIn": 8,
+      "kind": "video",
+      "file": "surface-light.mp4",
+      "credit": "Pavel Danilyuk / Pexels",
+      "source": "https://www.pexels.com/video/ocean-surface-7318087/"
+    },
+    {
+      "start": 7.033,
+      "phrase": "а внизу кипит жизнь тропического рифа.",
+      "xIn": 8,
+      "kind": "video",
+      "file": "reef-blue-fish.mp4",
+      "credit": "JUN HO LEE / Pexels",
+      "source": "https://www.pexels.com/video/vibrant-underwater-scene-with-tropical-fish-39059239/"
+    },
+    {
+      "start": 10.335,
+      "phrase": "Но вы делаете ещё один гребок ластами,",
+      "xIn": 8,
+      "kind": "video",
+      "file": "diver-canyon.mp4",
+      "credit": "JUN HO LEE / Pexels",
+      "source": "https://www.pexels.com/video/scuba-divers-in-coral-reef-passage-33102308/"
+    },
+    {
+      "start": 12.935,
+      "phrase": "и дно вдруг исчезает.",
+      "xIn": 8,
+      "kind": "video",
+      "file": "diver-deep-blue.mp4",
+      "credit": "JUN HO LEE / Pexels",
+      "source": "https://www.pexels.com/video/exploring-deep-blue-seas-with-a-diver-31104538/"
+    },
+    {
+      "start": 14.796,
+      "phrase": "Перед вами Большая синяя дыра Бели́за. С высоты она",
+      "xIn": 8,
+      "kind": "image",
+      "file": "blue-hole-overlook.jpg",
+      "credit": "The TerraMar Project / CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Belize_Blue_Hole_(TMP)_(16912331906).jpg"
+    },
+    {
+      "start": 18.877,
+      "phrase": "похожа на чернильную каплю посреди бирюзовой лагуны.",
+      "xIn": 8,
+      "kind": "image",
+      "file": "blue-hole-boat.jpg",
+      "credit": "USGS",
+      "source": "https://commons.wikimedia.org/wiki/File:Great_Blue_Hole.jpg"
+    },
+    {
+      "start": 22.359,
+      "phrase": "От одного края воронки до другого больше трёхсот метров.",
+      "xIn": 8,
+      "kind": "animation",
+      "scene": "Scene01",
+      "anchors": [
+        [
+          22.359,
+          0
+        ],
+        [
+          25.14,
+          2.25
+        ],
+        [
+          26.2,
+          6
+        ]
+      ]
+    },
+    {
+      "start": 26.2,
+      "phrase": "А под вашими ластами ещё около ста двадцати метров воды.",
+      "xIn": 8,
+      "kind": "animation",
+      "scene": "Scene02",
+      "anchors": [
+        [
+          26.2,
+          6
+        ],
+        [
+          28.843,
+          8.620000000000001
+        ],
+        [
+          30.225,
+          12
+        ]
+      ]
+    },
+    {
+      "start": 30.225,
+      "phrase": "Каждый год сюда приезжают тысячи дайверов.",
+      "xIn": 8,
+      "kind": "video",
+      "file": "divers-over-reef.mp4",
+      "credit": "JUN HO LEE / Pexels",
+      "source": "https://www.pexels.com/video/underwater-scuba-diving-adventure-with-marine-life-33836445/"
+    },
+    {
+      "start": 33.188,
+      "phrase": "Большинство видит только верхнюю часть воронки.",
+      "xIn": 8,
+      "kind": "video",
+      "file": "divers-cliff.mp4",
+      "credit": "JUN HO LEE / Pexels",
+      "source": "https://www.pexels.com/video/underwater-adventure-with-scuba-divers-40049763/"
+    },
+    {
+      "start": 35.951,
+      "phrase": "А в две тысячи восемнадцатом году",
+      "xIn": 8,
+      "kind": "image",
+      "file": "blue-hole-surface.jpg",
+      "credit": "dronepicr / CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Blue_hole_Belize_(21204937128).jpg"
+    },
+    {
+      "start": 37.853,
+      "phrase": "исследователи спустились на дно в подводных аппаратах. Свет прожекторов выхватил",
+      "xIn": 8,
+      "kind": "animation",
+      "scene": "Scene03",
+      "anchors": [
+        [
+          37.853,
+          12
+        ],
+        [
+          40.015,
+          14
+        ],
+        [
+          42.398,
+          18
+        ]
+      ]
+    },
+    {
+      "start": 42.398,
+      "phrase": "из темноты тонкий слой ила.",
+      "xIn": 8,
+      "kind": "video",
+      "file": "sediment.mp4",
+      "credit": "Travelling Tourist / Pexels",
+      "source": "https://www.pexels.com/video/underwater-ocean-waves-and-sand-textures-35999059/"
+    },
+    {
+      "start": 45.421,
+      "phrase": "Куда же исчезли рыбы, которые только что кружили над рифом?",
+      "xIn": 8,
+      "kind": "video",
+      "file": "fish-blue-wall.mp4",
+      "credit": "JUN HO LEE / Pexels",
+      "source": "https://www.pexels.com/video/colorful-fish-swimming-underwater-reef-scene-38590861/"
+    },
+    {
+      "start": 49.125,
+      "phrase": "Здесь, у самого дна, в воде практически нет кислорода.",
+      "xIn": 8,
+      "kind": "animation",
+      "scene": "Scene04",
+      "anchors": [
+        [
+          49.125,
+          18
+        ],
+        [
+          52.188,
+          21.55
+        ],
+        [
+          53.13,
+          24
+        ]
+      ]
+    },
+    {
+      "start": 53.13,
+      "phrase": "И всё же даже здесь живут микробы.",
+      "xIn": 8,
+      "kind": "image",
+      "file": "sulfur.jpg",
+      "credit": "Серобактерии, Испания · D. Moreira et al. / CC BY 4.0",
+      "source": "https://www.nature.com/articles/s41467-021-22762-4/figures/1"
+    },
+    {
+      "start": 55.853,
+      "phrase": "Как в одном и том же море, на",
+      "xIn": 8,
+      "kind": "video",
+      "file": "reef-overhang.mp4",
+      "credit": "JUN HO LEE / Pexels",
+      "source": "https://www.pexels.com/video/underwater-exploration-coral-reef-fish-undersea-38803998/"
+    },
+    {
+      "start": 57.555,
+      "phrase": "расстоянии всего сотни метров, возникли два таких разных мира?",
+      "xIn": 8,
+      "kind": "video",
+      "file": "reef-dropoff-red-sea.mp4",
+      "credit": "Adrien JACTA / Pexels",
+      "source": "https://www.pexels.com/video/vibrant-coral-reef-teeming-with-tropical-fish-31991098/"
+    },
+    {
+      "start": 62.06,
+      "phrase": "Давайте погрузимся и проследим, где проходит граница между ними.",
+      "xIn": 8,
+      "kind": "video",
+      "file": "cave-diver.mp4",
+      "credit": "JUN HO LEE / Pexels",
+      "source": "https://www.pexels.com/video/diver-exploring-underwater-cave-in-deep-ocean-38579846/"
+    }
+  ],
+  "tracks": [
+    "Загадочное/Exploring The Crystal Caves — Asher Fulero.mp3",
+    "Напряжённое/Dark Fog — Kevin MacLeod.mp3"
+  ]
 }
