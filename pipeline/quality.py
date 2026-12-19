@@ -40,11 +40,15 @@ def check_movie(path):
                              '-f', 'null', '-'], capture_output=True, text=True, check=True)
     log = result.stderr
     require('black_start:' not in log, 'Чёрный экран ≥ 0,8 с')
-    loudness = float(re.findall(r'I:\s+([-\d.inf]+) LUFS', log)[-1])
+    levels = re.findall(r'I:\s+([-\d.inf]+) LUFS', log)
+    peaks = re.findall(r'Peak:\s+([-\d.inf]+) (?:dBFS|dBTP)', log)
+    require(levels and peaks, 'Нет результата замера громкости или пика FFmpeg')
+    loudness, peak = float(levels[-1]), float(peaks[-1])
+    require(peak < 0, f'Пик звука {peak} dBTP. Проверь мастеринг')
     require(abs(loudness + 14) <= 0.7, f'Громкость {loudness} LUFS')
     require(abs(float(video['duration']) - float(info['audio']['duration'])) < 0.15,
             'Длительности аудио и видео расходятся')
-    return {'seconds': duration(path), 'LUFS': loudness}
+    return {'seconds': duration(path), 'LUFS': loudness, 'peak_dBTP': peak}
 
 
 def check_reuse(project):

@@ -73,3 +73,17 @@ def selected_track(name):
     require(track.is_relative_to(BOOK) and track.suffix == '.mp3' and track.is_file(),
             f'Нет трека в Sound Brand Book: {name}')
     return track
+
+
+def logged_run(name, *args, env=None):
+    """Retain local diagnostics without streaming thousands of progress lines to chat."""
+    path = ROOT / '.cache' / 'logs' / (name + '.log')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('wb') as log:
+        result = subprocess.run(args, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+    if result.returncode:
+        with path.open('rb') as log:
+            log.seek(max(0, path.stat().st_size - 8192))
+            tail = log.read().decode(errors='replace').splitlines()[-12:]
+        tail = [line[-400:] for line in tail]
+        raise ValueError(f'{name} ({result.returncode}), {path}\n' + '\n'.join(tail)[-1600:])
