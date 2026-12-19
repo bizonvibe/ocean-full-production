@@ -10,9 +10,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from pipeline import montage, quality, storage
+from pipeline import montage, preview, quality, storage
 from pipeline.common import (ROOT, SCRIPTS, VIDEO, chapters, digest, fingerprint, output,
-                             read, require, run, save)
+                             logged_run, read, require, run, save)
 
 
 def initialize(project, script, mode):
@@ -104,18 +104,26 @@ def check_gate(ch, state, archived=False):
             require(approved, f'Нужно одобрение {earlier.name}')
 
 
-def status(project, state):
+def status(project, state, brief=False):
     print(project.name, state['mode'])
     for ch in chapters(project):
         record = state['chapters'][ch.name]
         board = read(ch / 'storyboard.json')
         if current(ch, record):
-            stage = 'готово' if ready(ch, state) else ('одобрение' if record.get('review') else 'визуальная проверка')
+            stage = 'визуальная проверка'
+            if record.get('review'):
+                stage = 'одобрение' if needs_approval(state['mode'], ch) and not record.get('approved') else 'готово'
         else:
             stage = 'обновить монтаж' if record else 'подготовка'
+        if brief and stage == 'готово':
+            continue
         print(ch.name, stage, '| планы', len(board['shots']), '| голос', (ch / 'voice/voice.wav').exists(),
               '| тайминги', (ch / 'voice/voice.captions.json').exists(), '| стоки', len(list((ch / 'stock').glob('*.mp4'))),
               '| анимации', (ch / 'anim/code/scenes.tsx').exists(), '| музыка', len(board['tracks']))
+        if brief:
+            return
+    if brief:
+        print('Все главы готовы')
     if state.get('film'):
         print('Фильм:', 'готов' if valid_film(project, state) else 'требует пересборки или restore')
 
@@ -128,14 +136,15 @@ def render(ch, state):
     before = fingerprint(ch)
     video = output(ch.parent, ch.name)
     temp = video.with_stem(video.stem + '-pending')
-    subprocess.run([SCRIPTS / 'render.sh', 'Film-' + ch.name, temp.stem], check=True,
+    logged_run(temp.stem, SCRIPTS / 'render.sh', 'Film-' + ch.name, temp.stem,
                    env={**os.environ, 'SKIP_QC': '1'})
     qc = temp.with_suffix('.qc.json')
-    run(sys.executable, SCRIPTS / 'qc_shots.py', temp)
+    logged_run(temp.stem + '-qc', sys.executable, SCRIPTS / 'qc_shots.py', temp)
     metrics = quality.check_movie(temp)
     require(before == fingerprint(ch), 'Исходники изменились за время рендера')
     temp.replace(video)
-    qc.replace(video.with_suffix('.qc.json'))
+    save(video.with_suffix('.qc.json'), {**read(qc), 'video': str(video)})
+    qc.unlink()
     state['chapters'][ch.name] = {'inputs': before, 'video': digest(video), **metrics}
     state.pop('film', None)
 
@@ -156,7 +165,7 @@ def finish(project, state):
     montage.register(items)
     movie = output(project, 'film')
     temp = movie.with_stem(movie.stem + '-pending')
-    run(SCRIPTS / 'film.sh', temp.stem, project.name, 'Film', str(len(items)))
+    logged_run(temp.stem, SCRIPTS / 'film.sh', temp.stem, project.name, 'Film', str(len(items)))
     metrics = quality.check_movie(temp)
     require(all(ready(ch, state) for ch in items), 'Главы изменились во время сборки')
     temp.replace(movie)
@@ -179,13 +188,15 @@ def main():
     commands.add_parser('doctor')
     commands.add_parser('sounds')
     for action in ('init', 'status', 'film', 'deliver', 'backup', 'restore', 'voice',
-                   'align', 'collect', 'prepare', 'render', 'review', 'approve'):
+                   'align', 'collect', 'prepare', 'render', 'preview', 'review', 'approve'):
         cmd = commands.add_parser(action)
         cmd.add_argument('project')
+        if action == 'status':
+            cmd.add_argument('--next', action='store_true')
         if action == 'init':
             cmd.add_argument('scenario', type=Path)
             cmd.add_argument('--mode', choices=['AUTO', 'REVIEW', 'MANUAL'], default='REVIEW')
-        if action in ('voice', 'align', 'collect', 'prepare', 'render', 'review', 'approve'):
+        if action in ('voice', 'align', 'collect', 'prepare', 'render', 'preview', 'review', 'approve'):
             cmd.add_argument('chapter', type=int)
         if action == 'voice':
             cmd.add_argument('--provider', choices=['lumean', 'gemini'], default='lumean')
@@ -205,7 +216,7 @@ def main():
     require(state['script'] == digest(project / 'scenario.md'), 'Изменился исходный сценарий. Сверь главы')
     require(list(state['chapters']) == [ch.name for ch in chapters(project)], 'Проверь папки глав')
     if a.action == 'status':
-        return status(project, state)
+        return status(project, state, a.next)
     if hasattr(a, 'chapter'):
         ch = project / f'ch{a.chapter:02}'
         require(ch.name in state['chapters'], 'Нет главы')
@@ -220,8 +231,17 @@ def main():
     if a.action == 'prepare':
         montage.prepare(ch)
         return montage.register([ch])
-    if a.action == 'render':
-        render(ch, state)
+    if a.action in ('render', 'preview'):
+        if a.action == 'render':
+            render(ch, state)
+            # A failed preview must never require re-rendering the master.
+            save(manifest, state)
+        record = state['chapters'][ch.name]
+        if a.action == 'preview':
+            require(current(ch, record), 'Нет актуальной проверенной главы. Проверь status и restore')
+        print(ch.name, '· QC OK ·', round(record['seconds'], 2), 'с ·', record['LUFS'], 'LUFS')
+        compact = a.action == 'preview' or needs_approval(state['mode'], ch)
+        return preview.make(ch, output(project, ch.name), record, compact=compact)
     elif a.action in ('review', 'approve'):
         record = state['chapters'][ch.name]
         require(current(ch, record) and a.note.strip(), 'Нужны актуальная глава и комментарий')

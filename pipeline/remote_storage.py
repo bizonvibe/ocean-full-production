@@ -8,7 +8,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-from .common import ROOT, digest, output, read, require, run, save
+from .common import ROOT, digest, logged_run, output, read, require, run, save
 
 
 def result(run_id):
@@ -31,7 +31,7 @@ def request(project, operation, hashes):
         for item in json.loads(runs):
             if item['displayTitle'] == 'Ocean media ' + request_id:
                 run_id = str(item['databaseId'])
-                run('gh', 'run', 'watch', run_id, '--interval', '10', '--exit-status')
+                logged_run('storage-' + run_id, 'gh', 'run', 'watch', run_id, '--interval', '10', '--exit-status')
                 return result(run_id)
         time.sleep(5)
     raise TimeoutError('GitHub Actions: ' + request_id)

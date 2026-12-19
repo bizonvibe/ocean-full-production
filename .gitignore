@@ -16,3 +16,4 @@ video/src/chapters/*/
 !video/src/chapters/_example/
 video/src/active.ts
 *.lock.tmp
+/previews/

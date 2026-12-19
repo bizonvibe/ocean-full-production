@@ -1,7 +1,7 @@
 import type {SceneSpec} from '../templates/types';
 
 /** Слово озвучки с таймингом — формат scripts/transcribe.py (Caption из @remotion/captions). */
-export type Word = {text: string; startMs: number; endMs: number};
+export type Word = {text: string; startMs: number; endMs: number; timestampMs?: number; confidence?: number};
 
 /**
  * Акцентное слово поверх кадра. Время задаётся либо словом из озвучки (`match`),
