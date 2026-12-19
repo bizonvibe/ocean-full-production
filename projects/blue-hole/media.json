@@ -19,5 +19,6 @@
   "projects/blue-hole/ch01/voice/voice.captions.json": "cd658881fc62a203bf5ebdea3a1ddd03afc5c247460b617b151d71186fbe9561",
   "projects/blue-hole/ch01/voice/voice.json": "57f9ed4857522586ae9bfc1b43030bd9496d0fa2af8955a1b7353b8a2b51e412",
   "projects/blue-hole/ch01/voice/voice.silences.json": "bf0ae8bd84d10ed31cb589a2d28caf94345e4635cf64d8fb3c3a6e23f33e65b4",
-  "projects/blue-hole/ch01/voice/voice.wav": "28008d74fafcc22bb7e805fd9612adf69d1619749634d540ec3b636c9d38ea39"
+  "projects/blue-hole/ch01/voice/voice.wav": "28008d74fafcc22bb7e805fd9612adf69d1619749634d540ec3b636c9d38ea39",
+  "video/out/blue-hole-ch01.mp4": "7a50cb60f821dd154c0b08415d3db15786d24ba0e0236b86f31c87c0b15c9960"
 }
