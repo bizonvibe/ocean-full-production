@@ -2,7 +2,7 @@
 /**
  * Предпросмотр готового кода сцен главы (anim/code/scenes.tsx) без монтажа.
  *
- *   node scripts/tz_preview.mjs <проект> NN [кадров-на-сцену=4] [--video]
+ *   node scripts/tz_preview.mjs <проект> NN [кадров-на-сцену=4] [--checkpoints] [--video]
  *
  * Берёт src/chapters/<проект>/chNN/scenes.tsx (туда его кладёт ocean.py collect) и тайминги сцен из
  * public/projects/<проект>/chNN/anim/scenes.json. Экспорт SceneNN ↔ сцена scene-NN_….
@@ -20,11 +20,13 @@ const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const video = process.argv.includes('--video');
 const [project, nnRaw, perRaw] = args;
 if (!project || !nnRaw) {
-	console.error('node scripts/tz_preview.mjs <проект> NN [кадров-на-сцену] [--video]');
+	console.error('node scripts/tz_preview.mjs <проект> NN [кадров-на-сцену] [--checkpoints] [--video]');
 	process.exit(1);
 }
 const nn = nnRaw.padStart(2, '0');
-const per = Number(perRaw || 4);
+// По запросу берём обе границы и середину вместо центров равных интервалов.
+const checkpoints = process.argv.includes('--checkpoints');
+const per = checkpoints ? 3 : Number(perRaw || 4);
 const chapterDir = path.join(ROOT, 'src/chapters', project, `ch${nn}`);
 const scenesTsx = path.join(chapterDir, 'scenes.tsx');
 const json = path.join(ROOT, 'public/projects', project, `ch${nn}`, 'anim/scenes.json');
@@ -56,11 +58,15 @@ const rows = [];
 for (const s of list) {
 	const composition = await selectComposition({serveUrl, id: s.id, browserExecutable, chromiumOptions});
 	const files = [];
+	const last = composition.durationInFrames - 1;
+	const first = Math.min(last, Math.round(s.start * composition.fps));
+	const points = [first, Math.round((first + last) / 2), last];
+	if (checkpoints) console.log(s.name, 'кадры ТЗ:', points.join(', '));
 	for (let k = 0; k < per; k++) {
 		// Кадры внутри своего отрезка ТЗ сцены (startSec…endSec), а не с нуля.
 		const sec = s.start + ((s.dur - s.start) * (k + 0.5)) / per;
-		const frame = Math.min(composition.durationInFrames - 1, Math.round(sec * 30));
-		const output = path.join(outDir, `${s.id}-${k}.png`);
+		const frame = checkpoints ? points[k] : Math.min(last, Math.round(sec * composition.fps));
+		const output = path.join(outDir, `${s.id}-${checkpoints ? 'check-' : ''}${k}.png`);
 		await renderStill({composition, serveUrl, output, frame, browserExecutable, chromiumOptions, scale: 0.25});
 		files.push(output);
 	}
@@ -71,7 +77,7 @@ for (const s of list) {
 	console.log(`${s.id}: ${s.name} ✓`);
 }
 // Лист: строка на сцену.
-const sheet = path.join(ROOT, 'out/tz-preview', `${project}-ch${nn}.jpg`);
+const sheet = path.join(ROOT, 'out/tz-preview', `${project}-ch${nn}${checkpoints ? '-checkpoints' : ''}.jpg`);
 const inputs = rows.flat().flatMap((f) => ['-i', f]);
 const layout = rows.flatMap((r, y) => r.map((_, x) => `${x * 480}_${y * 270}`)).join('|');
 execFileSync('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', `xstack=inputs=${rows.flat().length}:layout=${layout}:fill=black`, sheet]);
