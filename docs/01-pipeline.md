@@ -45,7 +45,7 @@ python3 ocean.py align whales 01
 - start — секунды от начала главы, включая leadS и паузы. Последний план длится до конца голоса плюс 1,5 с. gaps — массив троек [слово, длина паузы в мс, номер вхождения]. Выбирай границы в тишине. Путь tracks отсчитывается от brand/Sound Brand Book. Каждый трек покрывает до 40 с.
 - source — устойчивый идентификатор исходной съёмки, одинаковый для всех её обрезок. Для ИИ используй уникальный ID кадра и подпись AI Generation. offset — секунда входа в сток. Оставь запас на переход xIn (по умолчанию 10 кадров).
 - anchors — возрастающие пары [секунда главы, секунда ТЗ]. Нужны начало и конец сцены, плюс ключевые действия на словах. Используй индексы слов из voice.captions.json. Дополнительные поля sceneSfx и accents описаны в video/src/chapter/build.tsx. subscribeAt задаёт секунду старта уведомления.
-- В anim/ лежат README.md по шаблону templates/chapter, слои и code/scenes.tsx. Перед просмотром анимаций вызови `python3 tools/build_scenes_json.py projects/whales/ch01/anim`, затем `python3 ocean.py collect whales 01` и `node video/scripts/tz_preview.mjs whales 01 4`.
+- В anim/ лежат README.md по шаблону templates/chapter, слои и code/scenes.tsx. Для отдельной пробы до монтажа вызови `python3 tools/build_scenes_json.py projects/whales/ch01/anim`, затем `python3 ocean.py collect whales 01` и `node video/scripts/tz_preview.mjs whales 01 --checkpoints`. [Motion Studio](../agents/animations/motion-studio.md) описывает проверку граничных кадров и стыков. При правке собранной главы замени `collect` на `prepare`, чтобы обновить конфигурацию монтажа. Для четырёх внутренних кадров замени `--checkpoints` на `4`.
 
 ## 4. Монтаж и контроль
 
